@@ -50,6 +50,13 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #b8955b
 .status.error{display:block;background:#fff0ef;color:var(--danger)}
 footer{text-align:center;padding:14px 0 32px;color:var(--muted);font-size:12px}
 footer strong{color:var(--ink)}
+.faq details{border-bottom:1px solid var(--line);padding:13px 0}
+.faq details:last-child{border-bottom:0;padding-bottom:0}
+.faq summary{cursor:pointer;font-weight:700;list-style:none;position:relative;padding-left:28px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";position:absolute;left:2px;top:0;color:var(--accent-dark);font-size:21px;line-height:1}
+.faq details[open] summary:after{content:"−"}
+.faq details p{margin:9px 0 0;color:var(--muted);font-size:13px}
 @media(max-width:520px){.plans{gap:9px}.plan{padding:20px 8px}.plan:has(input:checked){padding:19px 7px}.plan .price{font-size:29px}.card{padding:17px}.payment-row{gap:8px}.pay-number{font-size:15px}.copy-btn{padding:7px 9px}}
 </style>
 </head>
@@ -65,10 +72,7 @@ footer strong{color:var(--ink)}
     <p>اختار الباقة المناسبة، حوّل المبلغ، وبعدها ابعت بيانات التفعيل وإثبات التحويل من خلال النموذج.</p>
   </section>
 
-  <form id="orderForm" action="https://formsubmit.co/khbtbtaa@gmail.com" method="POST" enctype="multipart/form-data">
-    <input type="hidden" name="_subject" value="طلب اشتراك Canva جديد - Value Digital">
-    <input type="hidden" name="_template" value="table">
-    <input type="hidden" name="_captcha" value="true">
+  <form id="orderForm">
     <input type="hidden" name="اسم الخدمة" value="Canva">
     <input type="hidden" name="الباقة المختارة" id="selectedPlanText" value="Canva سنة - 49 جنيه">
     <section>
@@ -107,21 +111,23 @@ footer strong{color:var(--ink)}
       <label class="field-label" for="customerEmail">البريد الإلكتروني المطلوب تفعيل الاشتراك عليه</label>
       <input id="customerEmail" type="email" name="بريد التفعيل" placeholder="name@example.com" autocomplete="email" required>
 
-      <label class="field-label" for="customerPhone">رقم الهاتف الذي تم التحويل منه</label>
-      <input id="customerPhone" type="tel" name="رقم التحويل" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel" pattern="[0-9٠-٩+() -]{8,20}" required>
-
-      <label class="field-label" for="receipt">صورة إثبات التحويل</label>
-      <div class="upload">
-        <strong>ارفع سكرين شوت التحويل</strong>
-        <small>الصيغ المتاحة: JPG أو PNG أو PDF — بحد أقصى 8 ميجابايت</small>
-        <input id="receipt" type="file" name="attachment" accept="image/jpeg,image/png,application/pdf" required>
-        <div class="file-name" id="fileName" aria-live="polite"></div>
-      </div>
-      <button class="submit" id="submitBtn" type="submit">إرسال طلب الاشتراك</button>
+      <label class="field-label" for="customerPhone">رقم واتساب للتواصل</label>
+      <input id="customerPhone" type="tel" name="رقم واتساب العميل" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel" pattern="[0-9٠-٩+() -]{8,20}" required>
+      <button class="submit" id="submitBtn" type="submit">إرسال الطلب عبر واتساب</button>
       <div class="status" id="status" role="alert"></div>
-      <p class="fineprint">بإرسال الطلب، أنت تؤكد أن بيانات التحويل صحيحة وأن صورة الإيصال تخص العملية المذكورة.</p>
+      <p class="fineprint">بعد الضغط، هيفتح واتساب برسالة فيها بيانات طلبك. راجعها واضغط إرسال.</p>
     </section>
   </form>
+
+<section class="card faq" id="faq">
+  <h2 class="section-title">الأسئلة الشائعة</h2>
+  <details><summary>هل الاشتراك بيتفعل على حسابي الشخصي؟</summary><p>أيوه، بنحتاج إيميل حساب Canva اللي حابب يتفعل عليه الاشتراك.</p></details>
+  <details><summary>إيه الفرق بين باقة السنة وباقة 3 سنوات؟</summary><p>الفرق في مدة الاشتراك والسعر؛ اختار المدة المناسبة ليك من الباقات الموجودة فوق.</p></details>
+  <details><summary>إزاي أبعت طلب الاشتراك؟</summary><p>اختار الباقة، واكتب إيميل Canva ورقم واتساب، وبعدها اضغط إرسال الطلب. هتفتح رسالة جاهزة على واتساب.</p></details>
+  <details><summary>هل لازم أكتب بياناتي بدقة؟</summary><p>أيوه، اتأكد إن الإيميل صحيح عشان نقدر نكمل إجراءات التفعيل من غير تأخير.</p></details>
+  <details><summary>لو عندي استفسار أو واجهتني مشكلة أعمل إيه؟</summary><p>ابعتلنا على واتساب، وهنساعدك في متابعة طلبك.</p></details>
+</section>
+
 </main>
 <footer class="wrap">© <span id="year"></span> <strong>Value Digital</strong> — خدمة طلب الاشتراك</footer>
 <script>
@@ -129,7 +135,6 @@ const form = document.getElementById('orderForm');
 const selectedPlanText = document.getElementById('selectedPlanText');
 const statusBox = document.getElementById('status');
 const submitBtn = document.getElementById('submitBtn');
-const receipt = document.getElementById('receipt');
 document.getElementById('year').textContent = new Date().getFullYear();
 
 function syncPlan(){
@@ -153,29 +158,27 @@ document.querySelectorAll('[data-copy]').forEach(button => button.addEventListen
   }
   setTimeout(() => button.textContent = 'نسخ الرقم', 1800);
 }));
-receipt.addEventListener('change', () => {
-  const file = receipt.files && receipt.files[0];
-  document.getElementById('fileName').textContent = file ? 'الملف المختار: ' + file.name : '';
-  if (file && file.size > 8 * 1024 * 1024) {
-    receipt.value = '';
-    document.getElementById('fileName').textContent = '';
-    statusBox.className = 'status error';
-    statusBox.textContent = 'حجم الملف أكبر من 8 ميجابايت. اختار صورة أصغر.';
-  } else {
-    statusBox.className = 'status'; statusBox.textContent = '';
-  }
-});
 form.addEventListener('submit', (event) => {
+  event.preventDefault();
   syncPlan();
-  const file = receipt.files && receipt.files[0];
-  if (file && file.size > 8 * 1024 * 1024) {
-    event.preventDefault();
+  const email = document.getElementById('customerEmail').value.trim();
+  const phone = document.getElementById('customerPhone').value.trim();
+  if (!email || !phone) {
     statusBox.className = 'status error';
-    statusBox.textContent = 'حجم الملف أكبر من 8 ميجابايت. اختار صورة أصغر.';
+    statusBox.textContent = 'من فضلك كمّل البيانات المطلوبة.';
     return;
   }
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'جارٍ إرسال الطلب...';
+  const message = [
+    'طلب اشتراك Canva Pro - Value Digital',
+    'الباقة: ' + selectedPlanText.value,
+    'إيميل حساب Canva: ' + email,
+    'رقم واتساب العميل: ' + phone
+  ].join('\\n');
+  const whatsappUrl = 'https://wa.me/201105456815?text=' + encodeURIComponent(message);
+  statusBox.style.display = 'block';
+  statusBox.className = 'status';
+  statusBox.textContent = 'واتساب هيفتح برسالة جاهزة. راجع البيانات واضغط إرسال لتأكيد طلبك.';
+  window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
 });
 </script>
 </body>
