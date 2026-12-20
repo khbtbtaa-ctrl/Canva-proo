@@ -59,6 +59,22 @@ footer strong{color:var(--ink)}
 .faq details[open] summary:after{content:"−"}
 .faq details p{margin:9px 0 0;color:var(--muted);font-size:13px}
 @media(max-width:520px){.plans{gap:9px}.plan{padding:20px 8px}.plan:has(input:checked){padding:19px 7px}.plan .price{font-size:29px}.card{padding:17px}.payment-row{gap:8px}.pay-number{font-size:15px}.copy-btn{padding:7px 9px}}
+
+/* Value Digital lucky wheel */
+.luck-section{margin:24px 0}
+.luck-card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:24px;text-align:center;box-shadow:0 12px 30px #8c6b3810}
+.luck-card p{color:var(--muted);font-size:13px;margin:4px auto 16px}
+.wheel-shell{position:relative;width:min(320px,78vw);aspect-ratio:1;margin:12px auto 18px}
+.wheel-pointer{position:absolute;z-index:3;top:-9px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:28px solid var(--accent-dark);filter:drop-shadow(0 2px 2px #0003)}
+#luckWheel{width:100%;height:100%;border-radius:50%;border:7px solid #d7c19a;box-shadow:0 8px 24px #0002;transform:rotate(0deg);transition:transform 5.2s cubic-bezier(.12,.72,.12,1);background:#eee}
+.wheel-hub{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#302719,#8c6b38);border:4px solid #f5e7cb;color:#fff;display:grid;place-items:center;font-weight:900;box-shadow:0 3px 12px #0004}
+.luck-spin{border:0;border-radius:12px;background:linear-gradient(110deg,#b8955b,#8c6b38);color:white;padding:12px 28px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 8px 20px #8c6b382b}
+.luck-spin:disabled{opacity:.55;cursor:not-allowed}
+.luck-result{margin:14px auto 0;min-height:28px;font-weight:800;color:var(--accent-dark)}
+.luck-timer{font-size:13px;color:var(--muted);margin-top:5px}
+.luck-terms{font-size:11px!important;margin-top:12px!important}
+@media(max-width:520px){.luck-card{padding:19px 12px}.wheel-shell{width:min(290px,78vw)}}
+
 </style>
 </head>
 <body>
@@ -71,6 +87,23 @@ footer strong{color:var(--ink)}
     <span class="eyebrow">اشتراكات رقمية بسهولة</span>
     <h1>اشترك في Canva<br>في خطوات بسيطة</h1>
     <p>اختار الباقة المناسبة، حوّل المبلغ، وبعدها ابعت بيانات التفعيل وإثبات التحويل من خلال النموذج.</p>
+  </section>
+
+
+  <section class="luck-section" id="luck">
+    <div class="luck-card">
+      <h2 class="section-title">🎡 عجلة الحظ</h2>
+      <p>جرّب حظك واكسب خصم على اشتراكك أو اشتراك Canva Pro مجاني لمدة 4 شهور!</p>
+      <div class="wheel-shell">
+        <div class="wheel-pointer" aria-hidden="true"></div>
+        <canvas id="luckWheel" width="640" height="640" aria-label="عجلة الحظ"></canvas>
+        <div class="wheel-hub">VD</div>
+      </div>
+      <button type="button" class="luck-spin" id="spinLuck">لف العجلة</button>
+      <div class="luck-result" id="luckResult" role="status" aria-live="polite"></div>
+      <div class="luck-timer" id="luckTimer"></div>
+      <p class="luck-terms">لك محاولة واحدة من نفس المتصفح. الجوائز الفائزة صالحة لمدة ساعة من وقت الفوز.</p>
+    </div>
   </section>
 
   <form id="orderForm">
@@ -181,6 +214,90 @@ form.addEventListener('submit', (event) => {
   statusBox.textContent = 'واتساب هيفتح برسالة جاهزة. راجع البيانات واضغط إرسال لتأكيد طلبك.';
   window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
 });
+
+/* Lucky wheel: client-side prototype; prize validation should move server-side before public promotion. */
+(() => {
+  const canvas = document.getElementById('luckWheel');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const wheel = canvas;
+  const button = document.getElementById('spinLuck');
+  const resultBox = document.getElementById('luckResult');
+  const timerBox = document.getElementById('luckTimer');
+  const storageKey = 'vd_lucky_wheel_v1';
+  const prizes = [
+    {label:'خصم 5 جنيه', weight:35, color:'#b8955b', text:'#fff'},
+    {label:'خصم 10 جنيه', weight:25, color:'#29251f', text:'#f6e8ce'},
+    {label:'خصم 15 جنيه', weight:15, color:'#d6bd91', text:'#302719'},
+    {label:'خصم 20 جنيه', weight:10, color:'#66502f', text:'#fff'},
+    {label:'Canva Pro مجاني 4 شهور', weight:9, color:'#e8d9bd', text:'#302719'},
+    {label:'حظ أوفر', weight:6, color:'#473a2b', text:'#fff'}
+  ];
+  const total = prizes.reduce((sum,p)=>sum+p.weight,0);
+  let spinning = false;
+  let timer = null;
+  function drawWheel(){
+    const cx=320, cy=320, radius=306;
+    let start=-Math.PI/2;
+    prizes.forEach(p=>{
+      const arc=2*Math.PI*p.weight/total;
+      ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,radius,start,start+arc);ctx.closePath();
+      ctx.fillStyle=p.color;ctx.fill();ctx.strokeStyle='#f4e8d4';ctx.lineWidth=4;ctx.stroke();
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(start+arc/2);
+      ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle=p.text;
+      const lines=p.label==='Canva Pro مجاني 4 شهور'?['Canva Pro','مجاني 4 شهور']:[p.label];
+      ctx.font='bold 24px Tahoma, Arial';
+      if(lines.length===1) ctx.fillText(lines[0],radius-28,0);
+      else {ctx.font='bold 21px Tahoma, Arial';ctx.fillText(lines[0],radius-24,-13);ctx.fillText(lines[1],radius-24,15);}
+      ctx.restore();start+=arc;
+    });
+  }
+  function loadState(){try{return JSON.parse(localStorage.getItem(storageKey)||'null')}catch(e){return null}}
+  function saveState(value){localStorage.setItem(storageKey,JSON.stringify(value))}
+  function showExisting(){
+    const state=loadState();
+    if(!state)return;
+    button.disabled=true;button.textContent='تم استخدام المحاولة';
+    resultBox.textContent=state.prize==='حظ أوفر'?'حظ أوفر المرة القادمة — انتهت محاولتك.':'مبروك! نتيجتك: '+state.prize;
+    if(state.expiresAt){updateTimer();timer=setInterval(updateTimer,1000);}
+  }
+  function updateTimer(){
+    const state=loadState();if(!state||!state.expiresAt)return;
+    const left=state.expiresAt-Date.now();
+    if(left<=0){timerBox.textContent='انتهت صلاحية الجائزة.';clearInterval(timer);return;}
+    const h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000),s=Math.floor(left%60000/1000);
+    timerBox.textContent='متبقي على استخدام الجائزة: '+[h,m,s].map(n=>String(n).padStart(2,'0')).join(':');
+  }
+  function choosePrize(){
+    let n=Math.random()*total;
+    for(const p of prizes){n-=p.weight;if(n<0)return p;}
+    return prizes[prizes.length-1];
+  }
+  drawWheel();
+  showExisting();
+  button.addEventListener('click',()=>{
+    if(spinning||loadState())return;
+    spinning=true;button.disabled=true;button.textContent='العجلة بتلف...';resultBox.textContent='نشوف حظك هيكون إيه...';timerBox.textContent='';
+    const prize=choosePrize();
+    const index=prizes.indexOf(prize);
+    let start=-90;
+    for(let i=0;i<index;i++)start+=360*prizes[i].weight/total;
+    const center=start+180*prize.weight/total;
+    const target=((270-center)%360+360)%360;
+    const rotation=360*6+target;
+    wheel.style.transform='rotate('+rotation+'deg)';
+    setTimeout(()=>{
+      const won=prize.label!=='حظ أوفر';
+      const state={prize:prize.label,wonAt:Date.now(),expiresAt:won?Date.now()+60*60*1000:null};
+      saveState(state);
+      resultBox.textContent=won?'مبروك! كسبت: '+prize.label:'حظ أوفر المرة القادمة ❤️';
+      if(won){updateTimer();timer=setInterval(updateTimer,1000);}
+      else timerBox.textContent='تقدر تجرب تاني في عرض قادم.';
+      button.textContent='تم استخدام المحاولة';spinning=false;
+    },5350);
+  });
+})();
+
 </script>
 </body>
 </html>
