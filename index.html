@@ -70,7 +70,7 @@ footer strong{color:var(--ink)}
   <section class="hero">
     <span class="eyebrow">اشتراكات رقمية بسهولة</span>
     <h1>اشترك في Canva<br>في خطوات بسيطة</h1>
-    <p>اختار الباقة المناسبة، حوّل المبلغ، وبعدها ابعت بيانات التفعيل وإثبات التحويل من خلال النموذج.</p>
+    <p>اختار الباقة المناسبة، الدفع بعد التفعيل، وبعدها ابعت بيانات التفعيل وإثبات التحويل من خلال النموذج.</p>
   </section>
 
   <form id="orderForm">
@@ -104,7 +104,7 @@ footer strong{color:var(--ink)}
         <div><div class="pay-label">إنستا باي</div><div class="pay-number">01121108735</div></div>
         <button class="copy-btn" type="button" data-copy="01121108735">نسخ الرقم</button>
       </div>
-      <div class="notice">حوّل قيمة الباقة المختارة، واحتفظ بصورة واضحة للتحويل لإرفاقها في الخطوة التالية.</div>
+      <div class="notice">ابعت طلبك الأول، وهنبدأ إجراءات التفعيل. الدفع بيكون بعد ما يتم تفعيل الاشتراك.</div>
     </section>
 
     <section class="card">
@@ -140,7 +140,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
 function syncPlan(){
   const selected = form.querySelector('input[name="plan_choice"]:checked');
-  const label = selected && selected.value === 'three_years' ? 'Canva 3 سنوات - 79 جنيه' : 'Canva سنة - 49 جنيه';
+  const label = selected && selected.value === 'three_years' ? 'Canva 3 سنوات - 79 جنيه' : 'Canva سنة - 65 جنيه';
   selectedPlanText.value = label;
 }
 form.querySelectorAll('input[name="plan_choice"]').forEach(el => el.addEventListener('change', syncPlan));
